@@ -55,6 +55,23 @@ class Page {
 	 * @since 1.0.0
 	 */
 	public function render(): void {
+		?>
+		<div class="wrap sl-plugins">
+			<h1><?php esc_html_e( 'SoaringLeads plugins', 'soaringleads-plugins-page' ); ?></h1>
+			<p class="sl-plugins__intro"><?php esc_html_e( 'Plugins for WooCommerce stores that deliver, take pickups and print orders.', 'soaringleads-plugins-page' ); ?></p>
+			<?php $this->renderCards(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Output only the plugin cards and their styles, for use inside another screen (e.g. a plugin's settings tab).
+	 *
+	 * @param string[] $exclude Keys from Plugins::all() to leave out, e.g. the plugin whose screen this is.
+	 * @return void
+	 * @since 1.1.0
+	 */
+	public function renderCards( array $exclude = array() ): void {
 		// get_plugins() lives in an admin include that isn't always loaded this early.
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -63,6 +80,9 @@ class Page {
 
 		$cards = array();
 		foreach ( Plugins::all() as $index => $plugin ) {
+			if ( in_array( $plugin['key'], $exclude, true ) ) {
+				continue;
+			}
 			$cards[] = $this->card( $plugin, $index );
 		}
 
@@ -76,17 +96,12 @@ class Page {
 
 		$this->outputStyles();
 		?>
-		<div class="wrap sl-plugins">
-			<h1><?php esc_html_e( 'SoaringLeads plugins', 'soaringleads-plugins-page' ); ?></h1>
-			<p class="sl-plugins__intro"><?php esc_html_e( 'Plugins for WooCommerce stores that deliver, take pickups and print orders.', 'soaringleads-plugins-page' ); ?></p>
-
-			<div class="sl-plugins__grid">
-				<?php
-				foreach ( $cards as $card ) {
-					$this->outputCard( $card );
-				}
-				?>
-			</div>
+		<div class="sl-plugins sl-plugins__grid">
+			<?php
+			foreach ( $cards as $card ) {
+				$this->outputCard( $card );
+			}
+			?>
 		</div>
 		<?php
 	}

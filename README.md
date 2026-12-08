@@ -24,6 +24,7 @@ Composer's autoloader loads `bootstrap.php`, which is all the plugin needs: the 
 - Remove the plugin's own top-level "SoaringLeads" menu code and its old page and banners.
 - Don't prefix this package with Strauss or similar (it's not in any plugin's Strauss `packages` list today; keep it that way). The version check below needs the real class names.
 - The banners are in `assets/banners/`, so `vendor/soaringleads/plugins-page/assets/` must stay in the plugin's release zip. Check `.distignore` doesn't drop it.
+- To show the plugin cards on another screen: `( new \SoaringLeads\PluginsPage\Page() )->renderCards( array( 'kikote' ) )` (the keys to leave out; the styles come with it).
 - To show a banner on another screen: `\SoaringLeads\PluginsPage\Banners::url( 'printus' )` (empty string when there's none; RTL sites get the `-rtl` file). The classes are only loaded in wp-admin, after `plugins_loaded`.
 
 ## Several plugins, several copies

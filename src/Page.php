@@ -129,7 +129,7 @@ class Page {
 		$buttons = array();
 		if ( $status === 'not_installed' ) {
 			if ( current_user_can( 'install_plugins' ) ) {
-				$buttons[] = $this->button( __( 'Install free', 'soaringleads-plugins-page' ), $this->installUrl( $plugin['slug'] ), true );
+				$buttons[] = $this->button( __( 'Install free', 'soaringleads-plugins-page' ), $this->installUrl( $plugin['name'] ), true );
 			}
 			$buttons[] = $this->button( $has_pro ? __( 'See PRO features', 'soaringleads-plugins-page' ) : __( 'Learn more', 'soaringleads-plugins-page' ), $site_url, empty( $buttons ), true );
 		} elseif ( $status === 'installed' ) {
@@ -181,18 +181,21 @@ class Page {
 	}
 
 	/**
-	 * Link that installs a plugin from WordPress.org with WordPress's own installer.
+	 * Link to the plugin in WordPress's "Add Plugins" search, where the admin can read about it and install it.
 	 *
-	 * On multisite only the network admin can install plugins, so the link goes there.
+	 * It opens the search rather than installing straight away, so nothing is installed from a single click on this
+	 * page. The search uses the plugin's name: each name brings up that plugin first on WordPress.org (checked
+	 * 2026-12-08), while a slug search put Noukontan second. On multisite only the network admin can install
+	 * plugins, so the link goes there.
 	 *
-	 * @param string $slug WordPress.org slug.
+	 * @param string $name The plugin's name, e.g. "Noukontan".
 	 * @return string
 	 * @since 1.0.0
+	 * @since 1.1.1 Opens the plugin search instead of installing.
 	 */
-	private function installUrl( string $slug ): string {
-		$path = 'update.php?action=install-plugin&plugin=' . rawurlencode( $slug );
-		$url  = is_multisite() ? network_admin_url( $path ) : admin_url( $path );
-		return wp_nonce_url( $url, 'install-plugin_' . $slug );
+	private function installUrl( string $name ): string {
+		$path = 'plugin-install.php?s=' . rawurlencode( $name ) . '&tab=search&type=term';
+		return is_multisite() ? network_admin_url( $path ) : admin_url( $path );
 	}
 
 	/**

@@ -2,7 +2,7 @@
 
 The shared "SoaringLeads" admin menu (`sl-plugins-menu`) and its landing page, used by the SoaringLeads WordPress plugins: Kikote, Chwazi, Printus and Noukontan. The page shows a card per plugin with its banner, whether it's installed and active, its free and PRO features or add-ons, and the next step: install it (WordPress's own installer), activate it, upgrade to PRO (Freemius) or open its settings.
 
-Plugin details, banners and the page design live here only. Change them here, release a new version, then update the package in each plugin.
+Plugin details, banners and the page design live here only. Change them here, push to `main`, then update the package in each plugin.
 
 ## Using it in a plugin
 
@@ -14,7 +14,7 @@ The repository is on GitHub, so add it as a VCS repository and require it:
     { "type": "vcs", "url": "https://github.com/SoaringLeads/soaringleads-plugins-page.git" }
   ],
   "require": {
-    "soaringleads/plugins-page": "^1.0"
+    "soaringleads/plugins-page": "dev-main"
   }
 }
 ```
@@ -37,9 +37,11 @@ The two functions in `bootstrap.php` are defined by whichever copy loads first, 
 
 ## Releasing
 
-1. Update the version on the last line of `bootstrap.php` and add a `CHANGELOG.md` entry.
-2. Commit, then tag `vX.Y.Z` and push the tag. Composer reads versions from tags.
-3. In each plugin, run `composer update soaringleads/plugins-page` and test the page.
+The plugins install the `main` branch (`dev-main`); there are no release tags.
+
+1. Bump the version on the last line of `bootstrap.php` with every change and add a `CHANGELOG.md` entry. Tags aren't used, but this number is how a site picks the newest copy among its plugins, so a change without a bump may lose to an older copy.
+2. Commit and push to `main`.
+3. In each plugin, run `composer update soaringleads/plugins-page` (it pins the newest `main` commit in `composer.lock`) and test the page.
 
 ## Adding or changing a plugin
 

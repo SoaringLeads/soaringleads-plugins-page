@@ -43,7 +43,7 @@ class Plugins {
 				'key'      => 'kikote',
 				'name'     => 'Kikote',
 				'file'     => 'lpac.php',
-				'slug'     => 'soaringleads-plugins-page',
+				'slug'     => 'map-location-picker-at-checkout-for-woocommerce',
 				'fs'       => 'lpac_fs',
 				'url'      => 'https://lpacwp.com/',
 				'settings' => 'admin.php?page=wc-settings&tab=lpac_settings',

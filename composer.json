@@ -6,10 +6,5 @@
   "homepage": "https://github.com/SoaringLeads/soaringleads-plugins-page",
   "require": {
     "php": ">=7.4"
-  },
-  "autoload": {
-    "files": [
-      "bootstrap.php"
-    ]
   }
 }

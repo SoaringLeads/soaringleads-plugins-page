@@ -19,7 +19,13 @@ The repository is on GitHub, so add it as a VCS repository and require it:
 }
 ```
 
-Composer's autoloader loads `bootstrap.php`, which is all the plugin needs: the menu and page set themselves up. The plugin keeps only its own submenu page, added under the slug `sl-plugins-menu` (`SoaringLeads\PluginsPage\Menu::SLUG`) on `admin_menu` at priority 10 or later.
+Then load the plugin's copy from its main file, after Composer's autoloader:
+
+```php
+require_once __DIR__ . '/vendor/soaringleads/plugins-page/bootstrap.php';
+```
+
+That's all the plugin needs: the menu and page set themselves up. Don't rely on Composer to load `bootstrap.php`: Composer gives a package's file the same ID in every plugin and includes it once per request, so only the first plugin's copy would register and the newest copy could lose. The plugin keeps only its own submenu page, added under the slug `sl-plugins-menu` (`SoaringLeads\PluginsPage\Menu::SLUG`) on `admin_menu` at priority 10 or later.
 
 - Remove the plugin's own top-level "SoaringLeads" menu code and its old page and banners.
 - Don't prefix this package with Strauss or similar (it's not in any plugin's Strauss `packages` list today; keep it that way). The version check below needs the real class names.

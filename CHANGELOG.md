@@ -2,6 +2,7 @@
 
 ## 1.1.3 (Unreleased)
 
+- Each plugin must now load the package with `require_once __DIR__ . '/vendor/soaringleads/plugins-page/bootstrap.php';` in its main file. Composer no longer loads it: it included only the first plugin's copy, so the newest copy on a site could lose to an older one.
 - "Install free" opens the plugin's WordPress.org details (description, screenshots, changelog) in a window over the page, with WordPress's "Install Now" button, instead of the "Add Plugins" search.
 
 ## 1.1.2 (Unreleased)

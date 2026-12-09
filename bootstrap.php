@@ -2,8 +2,14 @@
 /**
  * Registers this copy of the SoaringLeads plugins page and loads the newest copy on the site.
  *
- * Every SoaringLeads plugin ships the package, so a site can have several copies at different versions. Composer
- * loads this file for each of them (autoload "files"). Each copy only registers its version and folder here; once
+ * Every SoaringLeads plugin ships the package, so a site can have several copies at different versions. Each plugin
+ * loads its own copy of this file from its main file:
+ *
+ *     require_once __DIR__ . '/vendor/soaringleads/plugins-page/bootstrap.php';
+ *
+ * Composer doesn't load it (no autoload "files"): Composer gives a package's file the same ID in every plugin and
+ * includes it only once per request, so only the first plugin's copy would ever register. Each copy only registers
+ * its version and folder here; once
  * all plugins are loaded, the newest copy's classes are loaded and the others are ignored, the way WooCommerce's
  * Action Scheduler handles shared copies. The classes are never autoloaded, so an older copy can't load first.
  *

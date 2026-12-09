@@ -94,6 +94,7 @@ class Page {
 			}
 		);
 
+		$this->enqueueModalScripts( $cards );
 		$this->outputStyles();
 		?>
 		<div class="sl-plugins sl-plugins__grid">
@@ -129,7 +130,7 @@ class Page {
 		$buttons = array();
 		if ( $status === 'not_installed' ) {
 			if ( current_user_can( 'install_plugins' ) ) {
-				$buttons[] = $this->button( __( 'Install free', 'soaringleads-plugins-page' ), $this->installUrl( $plugin['name'] ), true );
+				$buttons[] = $this->button( __( 'Install free', 'soaringleads-plugins-page' ), $this->installUrl( $plugin['slug'] ), true, false, true );
 			}
 			$buttons[] = $this->button( $has_pro ? __( 'See PRO features', 'soaringleads-plugins-page' ) : __( 'Learn more', 'soaringleads-plugins-page' ), $site_url, empty( $buttons ), true );
 		} elseif ( $status === 'installed' ) {
@@ -181,21 +182,46 @@ class Page {
 	}
 
 	/**
-	 * Link to the plugin in WordPress's "Add Plugins" search, where the admin can read about it and install it.
+	 * Link to WordPress's plugin details window for a plugin (the one "More Details" opens on the Add Plugins screen).
 	 *
-	 * It opens the search rather than installing straight away, so nothing is installed from a single click on this
-	 * page. The search uses the plugin's name: each name brings up that plugin first on WordPress.org (checked
-	 * 2026-12-08), while a slug search put Noukontan second. On multisite only the network admin can install
-	 * plugins, so the link goes there.
+	 * The window shows the plugin's WordPress.org page (description, screenshots, changelog and so on) over the
+	 * current screen, with an "Install Now" button, so nothing is installed from a single click on a card. The link
+	 * only opens as a window with the `thickbox open-plugin-details-modal` classes and the scripts that
+	 * enqueueModalScripts() loads; without them it opens the same details as a page. On multisite only the network
+	 * admin can install plugins, so the link goes there.
 	 *
-	 * @param string $name The plugin's name, e.g. "Noukontan".
+	 * @param string $slug WordPress.org slug.
 	 * @return string
 	 * @since 1.0.0
 	 * @since 1.1.1 Opens the plugin search instead of installing.
+	 * @since 1.1.3 Opens the plugin details window.
 	 */
-	private function installUrl( string $name ): string {
-		$path = 'plugin-install.php?s=' . rawurlencode( $name ) . '&tab=search&type=term';
+	private function installUrl( string $slug ): string {
+		$path = 'plugin-install.php?tab=plugin-information&plugin=' . rawurlencode( $slug ) . '&TB_iframe=true&width=772&height=600';
 		return is_multisite() ? network_admin_url( $path ) : admin_url( $path );
+	}
+
+	/**
+	 * Load what WordPress's plugin details window needs, when a card has a button that opens it.
+	 *
+	 * Thickbox draws the window, and WordPress's "plugin-install" script sizes it and wires its "Install Now"
+	 * button, the same as on the Add Plugins screen. The cards are output in the page body, after the head, so the
+	 * scripts and the Thickbox styles are printed in the footer.
+	 *
+	 * @param array $cards Cards from card().
+	 * @return void
+	 * @since 1.1.3
+	 */
+	private function enqueueModalScripts( array $cards ): void {
+		foreach ( $cards as $card ) {
+			foreach ( $card['buttons'] as $button ) {
+				if ( $button['modal'] ) {
+					add_thickbox();
+					wp_enqueue_script( 'plugin-install' );
+					return;
+				}
+			}
+		}
 	}
 
 	/**
@@ -216,15 +242,18 @@ class Page {
 	 * @param string $url      Where it goes.
 	 * @param bool   $primary  Whether it's the card's main action.
 	 * @param bool   $external Whether it opens one of our websites in a new tab.
-	 * @return array{label: string, url: string, primary: bool, external: bool}
+	 * @param bool   $modal    Whether it opens WordPress's plugin details window (see installUrl()).
+	 * @return array{label: string, url: string, primary: bool, external: bool, modal: bool}
 	 * @since 1.0.0
+	 * @since 1.1.3 Added $modal.
 	 */
-	private function button( string $label, string $url, bool $primary, bool $external = false ): array {
+	private function button( string $label, string $url, bool $primary, bool $external = false, bool $modal = false ): array {
 		return array(
 			'label'    => $label,
 			'url'      => $url,
 			'primary'  => $primary,
 			'external' => $external,
+			'modal'    => $modal,
 		);
 	}
 
@@ -285,7 +314,7 @@ class Page {
 				<div class="sl-plugins__buttons">
 					<?php foreach ( $card['buttons'] as $button ) : ?>
 						<a
-							class="button <?php echo $button['primary'] ? 'button-primary' : ''; ?>"
+							class="button <?php echo $button['primary'] ? 'button-primary' : ''; ?> <?php echo $button['modal'] ? 'thickbox open-plugin-details-modal' : ''; ?>"
 							href="<?php echo esc_url( $button['url'] ); ?>"
 							<?php if ( $button['external'] ) : ?>
 								target="_blank" rel="noopener noreferrer"

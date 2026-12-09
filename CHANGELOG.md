@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 (Unreleased)
+
+- "Install free" opens the plugin's WordPress.org details (description, screenshots, changelog) in a window over the page, with WordPress's "Install Now" button, instead of the "Add Plugins" search.
+
 ## 1.1.2 (Unreleased)
 
 - Shop managers see the "SoaringLeads" menu and plugins page too (capability `manage_woocommerce`, or `manage_options` for administrators on sites without WooCommerce's capabilities). The install and activate buttons still only show for users allowed to install or activate plugins.

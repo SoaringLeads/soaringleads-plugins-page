@@ -30,9 +30,16 @@ class Menu {
 	public const SLUG = 'sl-plugins-menu';
 
 	/**
-	 * Who can see the menu.
+	 * Who can see the menu: store managers as well as administrators, since every SoaringLeads plugin is a
+	 * WooCommerce plugin and its settings are meant for whoever runs the store.
 	 */
-	public const CAPABILITY = 'manage_options';
+	public const CAPABILITY = 'manage_woocommerce';
+
+	/**
+	 * Who can see the menu when the user doesn't have CAPABILITY, e.g. an administrator on a site where WooCommerce
+	 * was never installed, so its capabilities were never added to the administrator role.
+	 */
+	public const FALLBACK_CAPABILITY = 'manage_options';
 
 	/**
 	 * Text domain of the page's strings.
@@ -112,12 +119,22 @@ class Menu {
 		add_menu_page(
 			__( 'SoaringLeads Plugins', 'soaringleads-plugins-page' ),
 			'SoaringLeads', // Brand name, not translated.
-			self::CAPABILITY,
+			self::capability(),
 			self::SLUG,
 			array( self::class, 'renderPage' ),
 			self::icon(),
 			'57.10' // Just below WooCommerce's Marketing menu.
 		);
+	}
+
+	/**
+	 * The capability the menu is added with for the current user.
+	 *
+	 * @return string CAPABILITY when the user has it, otherwise FALLBACK_CAPABILITY.
+	 * @since 1.1.2
+	 */
+	public static function capability(): string {
+		return current_user_can( self::CAPABILITY ) ? self::CAPABILITY : self::FALLBACK_CAPABILITY;
 	}
 
 	/**

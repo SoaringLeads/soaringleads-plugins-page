@@ -61,4 +61,4 @@ if ( ! function_exists( 'soaringleads_plugins_page_register' ) ) {
 	add_action( 'plugins_loaded', 'soaringleads_plugins_page_load', 0 );
 }
 
-soaringleads_plugins_page_register( '1.1.1', __DIR__ );
+soaringleads_plugins_page_register( '1.1.2', __DIR__ );
